@@ -40,14 +40,22 @@ const convert_ingredient = function (data, ingredient) {
     const amount = get_ingredient_amount(ingredient);
     if (ingredient.temperature) {
         return new Stack(
-            data.items[_item_id_name_from_data(ingredient.name, ingredient.temperature).id],
+            data.items[
+                _item_id_name_from_data(
+                    ingredient.name,
+                    ingredient.temperature,
+                ).id
+            ],
             amount,
         );
     }
     return new Stack(data.items[ingredient.name], amount);
 };
 
-const _recipe_has_fluid_temperature = function (recipe, temperature_based_items) {
+const _recipe_has_fluid_temperature = function (
+    recipe,
+    temperature_based_items,
+) {
     // [base name][temperature] => Item
     const i = recipe.ingredients.some(
         (ingredient) =>
@@ -55,8 +63,7 @@ const _recipe_has_fluid_temperature = function (recipe, temperature_based_items)
             ingredient.minimum_temperature ||
             ingredient.maximum_temperature ||
             ingredient.temperature ||
-            temperature_based_items[ingredient.name]
-            ,
+            temperature_based_items[ingredient.name],
     );
     const p = recipe.products.some(
         (ingredient) =>
@@ -64,8 +71,7 @@ const _recipe_has_fluid_temperature = function (recipe, temperature_based_items)
             ingredient.minimum_temperature ||
             ingredient.maximum_temperature ||
             ingredient.temperature ||
-            temperature_based_items[ingredient.name]
-            ,
+            temperature_based_items[ingredient.name],
     );
     return i || p;
 };
@@ -164,16 +170,29 @@ const cross_product_ingredients = function (
     temperature_based_items,
 ) {
     const ingredients_with_temperature_lists = ingredients.map((i) => {
-        console.log('ingredient', i.name, i.minimum_temperature, i.maximum_temperature, i.temperature, temperature_based_items[i.name]);
-        if (i.minimum_temperature || i.maximum_temperature || temperature_based_items[i.name]) {
+        console.log(
+            'ingredient',
+            i.name,
+            i.minimum_temperature,
+            i.maximum_temperature,
+            i.temperature,
+            temperature_based_items[i.name],
+        );
+        if (
+            i.minimum_temperature ||
+            i.maximum_temperature ||
+            temperature_based_items[i.name]
+        ) {
             const stack_in_range = Object.keys(temperature_based_items[i.name])
                 .filter(
                     (t) =>
                         // temperature of this item is within the range of the ingredient restrictions
-                        (i.minimum_temperature <= t && t <= i.maximum_temperature)
+                        (i.minimum_temperature <= t &&
+                            t <= i.maximum_temperature) ||
                         // no temperature restrictions specified for the ingredient
-                        || (!i.minimum_temperature && !i.maximum_temperature && !i.temperature)
-                    ,
+                        (!i.minimum_temperature &&
+                            !i.maximum_temperature &&
+                            !i.temperature),
                 )
                 .map((t) => temperature_based_items[i.name][t])
                 .map((item) => new Stack(item, get_ingredient_amount(i)));
@@ -244,7 +263,7 @@ function _item_id_name_from_data(name, temp) {
     return {
         id: name + '_' + t,
         name: name + ' (' + temp + ')',
-    }
+    };
 }
 
 function _add_temperature_items(data, recipe_raw) {
@@ -257,8 +276,14 @@ function _add_temperature_items(data, recipe_raw) {
                 const item = check_add([recipe, product], () =>
                     add_item(
                         data,
-                        _item_id_name_from_data(product.name, product.temperature).id,
-                        _item_id_name_from_data(product.name, product.temperature).name,
+                        _item_id_name_from_data(
+                            product.name,
+                            product.temperature,
+                        ).id,
+                        _item_id_name_from_data(
+                            product.name,
+                            product.temperature,
+                        ).name,
                     ),
                 );
                 _add_temperature_based_item(
@@ -286,11 +311,7 @@ function _add_temperature_items(data, recipe_raw) {
                         _item_id_name_from_data(i.name, temp).name,
                     ),
                 );
-                _add_temperature_based_item(
-                    temperature_based_items,
-                    i,
-                    item,
-                );
+                _add_temperature_based_item(temperature_based_items, i, item);
             }
             if (i.maximum_temperature < 1e207) {
                 const temp = i.maximum_temperature;
@@ -301,11 +322,7 @@ function _add_temperature_items(data, recipe_raw) {
                         _item_id_name_from_data(i.name, temp).name,
                     ),
                 );
-                _add_temperature_based_item(
-                    temperature_based_items,
-                    i,
-                    item,
-                );
+                _add_temperature_based_item(temperature_based_items, i, item);
             }
         }
     }
@@ -316,17 +333,24 @@ async function create_data(game, version, json_promise_cb) {
     const data_p = json_promise_cb('recipe.json').then((recipe_raw) => {
         const data = new Data(game, version);
 
-
         // enumerate all possible temperatures for fluids.
         // create temperature based items for each.
 
         // [base name][temperature] => Item
-        const temperature_based_items = _add_temperature_items(data, recipe_raw); 
+        const temperature_based_items = _add_temperature_items(
+            data,
+            recipe_raw,
+        );
 
         // if a process has one of the temperature fluids as an input then create multiple variants
         for (const recipe of Object.values(recipe_raw)) {
             check_add(recipe, () => {
-                if (_recipe_has_fluid_temperature(recipe, temperature_based_items)) {
+                if (
+                    _recipe_has_fluid_temperature(
+                        recipe,
+                        temperature_based_items,
+                    )
+                ) {
                     _add_temperature_recipe(
                         data,
                         recipe,

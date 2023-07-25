@@ -94,8 +94,17 @@ describe('Data Parsing', function () {
                 assert.deepStrictEqual(
                     data.processes['warmer-stone-brick-1--0'].inputs,
                     [
-                        new Stack( new Item('warm-stone-brick', 'warm-stone-brick'), 5,),
-                        new Stack( new Item( 'coke-oven-gas_500', 'coke-oven-gas (500)',), 100,),
+                        new Stack(
+                            new Item('warm-stone-brick', 'warm-stone-brick'),
+                            5,
+                        ),
+                        new Stack(
+                            new Item(
+                                'coke-oven-gas_500',
+                                'coke-oven-gas (500)',
+                            ),
+                            100,
+                        ),
                     ],
                 );
             });
@@ -105,14 +114,26 @@ describe('Data Parsing', function () {
                 assert.deepStrictEqual(
                     data.processes['warmer-stone-brick-1--0'].outputs,
                     [
-                        new Stack( new Item( 'warmer-stone-brick', 'warmer-stone-brick',), 5,),
-                        new Stack( new Item( 'coke-oven-gas_250', 'coke-oven-gas (250)',), 100,),
+                        new Stack(
+                            new Item(
+                                'warmer-stone-brick',
+                                'warmer-stone-brick',
+                            ),
+                            5,
+                        ),
+                        new Stack(
+                            new Item(
+                                'coke-oven-gas_250',
+                                'coke-oven-gas (250)',
+                            ),
+                            100,
+                        ),
                     ],
                 );
             });
         });
     });
-    describe('temperature based processes; unrestricted input', function() {
+    describe('temperature based processes; unrestricted input', function () {
         const result = create_data('f', '1', (path) => {
             switch (path) {
                 case RECIPES:
@@ -143,9 +164,15 @@ describe('Data Parsing', function () {
                         }),
                     [
                         new Item('fluoroketone-cold', 'fluoroketone-cold'),
-                        new Item('fluoroketone-cold__150', 'fluoroketone-cold (-150)'),
+                        new Item(
+                            'fluoroketone-cold__150',
+                            'fluoroketone-cold (-150)',
+                        ),
                         new Item('fluoroketone-hot', 'fluoroketone-hot'),
-                        new Item('fluoroketone-hot_180', 'fluoroketone-hot (180)'),
+                        new Item(
+                            'fluoroketone-hot_180',
+                            'fluoroketone-hot (180)',
+                        ),
                     ],
                 );
             });
@@ -156,7 +183,10 @@ describe('Data Parsing', function () {
                     data.processes['fluoroketone-cooling--0'].inputs,
                     [
                         new Stack(
-                            new Item('fluoroketone-hot_180', 'fluoroketone-hot (180)'),
+                            new Item(
+                                'fluoroketone-hot_180',
+                                'fluoroketone-hot (180)',
+                            ),
                             10,
                         ),
                     ],
